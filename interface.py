@@ -311,7 +311,8 @@ class Interface:
 
     def shuffle_shoe(self):
         self.num_of_decks = int(self.slider.get())
-        self.shoe = Shoe(self.num_of_decks)
+        self.shoe.num_of_decks = self.num_of_decks
+        self.shoe.shuffle()
         self.update_numbers()
         self.update_board()
 
