@@ -101,26 +101,32 @@ class Stats:
         # card (1-10)
         if (outcome, card) in self.dealer_american_log:
             return self.dealer_american_log[(outcome, card)]
+        if self.total_cards == 0:
+            self.dealer_american_log[(outcome, card)] = 0
+            return 0
+
         if card == 10:
-            suma = sum(
-                [
-                    self.dealer_european_hard(outcome, i)
-                    * self.count_of_cards[str(i - 10)]
-                    for i in range(12, 21)
-                ]
+            # Hole card is Ace -> Blackjack
+            suma = self.dealer_european_soft(outcome, 21) * self.count_of_cards["1"]
+            # Hole card is 2-10 -> Hard total
+            suma += sum(
+                self.dealer_european_hard(outcome, 10 + i)
+                * self.count_of_cards[str(i)]
+                for i in range(2, 11)
             )
-            self.dealer_american_log[(outcome, card)] = suma / self.total_cards_2_to_13
-            return suma / self.total_cards_2_to_13
+            self.dealer_american_log[(outcome, card)] = suma / self.total_cards
+            return suma / self.total_cards
         elif card == 1:
+            # Hole card is 1-9 -> Soft total
             suma = sum(
-                [
-                    self.dealer_european_soft(outcome, i)
-                    * self.count_of_cards[str(i - 11)]
-                    for i in range(12, 21)
-                ]
+                self.dealer_european_soft(outcome, 11 + i)
+                * self.count_of_cards[str(i)]
+                for i in range(1, 10)
             )
-            self.dealer_american_log[(outcome, card)] = suma / self.total_cards_1_to_9
-            return suma / self.total_cards_1_to_9
+            # Hole card is 10 -> Blackjack
+            suma += self.dealer_european_soft(outcome, 21) * self.count_of_cards["10"]
+            self.dealer_american_log[(outcome, card)] = suma / self.total_cards
+            return suma / self.total_cards
         else:
             prob = self.dealer_european_hard(outcome, card)
             self.dealer_american_log[(outcome, card)] = prob
